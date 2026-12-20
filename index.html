@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>AI人生影像 · 把爸妈的一生做成一部电影</title>
+<meta name="description" content="给退休的爸爸、过寿的妈妈，做一部属于他一生的电影。家庭聚会、寿宴、退休宴上，全家人一起看。" />
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="fonts/fonts.css" />
+<style>
+  :root{
+    color-scheme:only dark;
+    --black:#060504; --coal:#0d0b08;
+    --ivory:#f4ecdb; --ivory-mut:rgba(244,236,219,.84); --ivory-faint:rgba(244,236,219,.68);
+    --gold:#c9a24f; --gold-bright:#ecc987; --amber:#e08a3c; --red:#b03427;
+    --spring:cubic-bezier(.34,1.4,.64,1);
+    --ease:cubic-bezier(.22,1,.36,1);
+    --pad:clamp(20px,5vw,64px);
+    --gap:16px;
+    --card-pad:32px;
+    --radius:24px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; background:var(--black)}
+  body{
+    margin:0; background:var(--black); color:var(--ivory);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:16px; line-height:1.9; -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.serif{font-family:"Noto Serif SC","Songti SC","SimSun",serif}
+  img{display:block; max-width:100%}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 var(--pad); position:relative; z-index:2}
+  section{padding:clamp(80px,10vw,120px) 0; position:relative; scroll-margin-top:96px}
+  ::selection{background:rgba(201,162,79,.45); color:#fff8ea}
+
+  /* 藏黑底暖金光晕：只留三团、压低浓度，给玻璃折射用 */
+  .aurora{position:fixed; inset:-20vmax; z-index:0; pointer-events:none; overflow:hidden}
+  .aurora i{position:absolute; border-radius:50%; filter:blur(90px); will-change:transform; mix-blend-mode:screen}
+  .aurora .a1{width:56vmax;height:56vmax;left:-16vmax;top:-24vmax;
+    background:radial-gradient(circle at 40% 40%, rgba(224,138,60,.22), rgba(224,138,60,0) 65%);
+    animation:drift1 34s ease-in-out infinite alternate}
+  .aurora .a2{width:48vmax;height:48vmax;right:-20vmax;top:10vmax;
+    background:radial-gradient(circle at 55% 45%, rgba(201,162,79,.18), rgba(201,162,79,0) 65%);
+    animation:drift2 40s ease-in-out infinite alternate}
+  .aurora .a3{width:52vmax;height:52vmax;left:20vmax;bottom:-34vmax;
+    background:radial-gradient(circle at 50% 50%, rgba(150,52,34,.18), rgba(150,52,34,0) 65%);
+    animation:drift3 46s ease-in-out infinite alternate}
+  .aurora .a4{display:none}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(7vmax,5vmax) scale(1.12)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-6vmax,8vmax) scale(.96)}}
+  @keyframes drift3{from{transform:translate(0,0) scale(.96)}to{transform:translate(-8vmax,-6vmax) scale(1.1)}}
+  body::after{content:""; position:fixed; inset:0; z-index:70; pointer-events:none; opacity:.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");}
+  .cursor-glow{position:fixed; left:0; top:0; width:480px; height:480px; z-index:1; pointer-events:none;
+    border-radius:50%; mix-blend-mode:screen; opacity:0; transition:opacity .6s ease;
+    background:radial-gradient(circle, rgba(236,201,135,.10), rgba(236,201,135,0) 62%)}
+  @media (pointer:fine){ .cursor-glow.on{opacity:1} }
+
+  /* Liquid Glass：保留折射与描边，阴影和模糊收一档 */
+  .glass{
+    position:relative; border-radius:var(--radius);
+    background:linear-gradient(145deg, rgba(255,248,235,.10), rgba(255,248,235,.04) 45%, rgba(255,248,235,.07));
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -1px 0 rgba(255,255,255,.06),
+      0 16px 40px rgba(0,0,0,.42);
+  }
+  .glass::before{
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+    background:linear-gradient(150deg, rgba(255,255,255,.45), rgba(255,255,255,.08) 36%, rgba(236,201,135,.28) 74%, rgba(255,255,255,.12));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  .glass::after{
+    content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:radial-gradient(380px circle at var(--mx,50%) var(--my,-20%), rgba(255,240,210,.16), transparent 46%);
+    opacity:0; transition:opacity .45s ease;
+  }
+  .glass:hover::after{opacity:1}
+
+  /* 悬浮玻璃导航（仅桌面，手机只留底栏，避免上下夹击） */
+  .nav{position:fixed; top:calc(14px + env(safe-area-inset-top,0px)); left:50%; z-index:60;
+    transform:translate(-50%,-160%); width:min(1000px, calc(100vw - 32px));
+    display:flex; align-items:center; gap:8px; padding:10px 12px 10px 24px; border-radius:999px;
+    transition:transform .8s var(--spring)}
+  .nav.show{transform:translate(-50%,0)}
+  html:not(.js) .nav{transform:translate(-50%,0)}
+  .nav .brand{font-family:"Noto Serif SC",serif; font-weight:900; letter-spacing:.24em; font-size:15px; white-space:nowrap}
+  .nav .brand em{font-style:normal; color:var(--gold-bright)}
+  .nav .links{display:flex; gap:4px; margin-left:auto}
+  .nav .links a{color:var(--ivory-mut); text-decoration:none; font-size:14px; letter-spacing:.12em;
+    padding:9px 16px; border-radius:999px; transition:background .3s ease, color .3s ease}
+  .nav .links a:hover{background:rgba(255,248,235,.12); color:#fff8ea}
+
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:56px; padding:14px 36px;
+    font-family:inherit; font-size:15px; font-weight:700; letter-spacing:.14em; cursor:pointer;
+    border:0; border-radius:999px; text-decoration:none; position:relative; overflow:hidden;
+    transition:transform .45s var(--spring), box-shadow .35s ease, background .3s ease}
+  .btn svg{transition:transform .45s var(--spring); flex:0 0 auto}
+  .btn:hover svg{transform:translateX(5px)}
+  .btn:active{transform:scale(.96); transition-duration:.12s}
+  .btn-gold{color:#241a08;
+    background:linear-gradient(160deg,#f6dd9f, #e3c078 38%, #c9a24f 72%, #e8cd8d);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -1px 0 rgba(120,84,20,.45),
+      0 12px 32px rgba(201,162,79,.30), 0 3px 12px rgba(0,0,0,.45)}
+  .btn-gold:hover{transform:translateY(-2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(120,84,20,.45),
+      0 16px 40px rgba(201,162,79,.40), 0 4px 14px rgba(0,0,0,.45)}
+  .btn-gold::after{content:""; position:absolute; top:0; bottom:0; left:-70%; width:45%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent);
+    transform:skewX(-18deg); transition:left .8s var(--ease)}
+  .btn-gold:hover::after{left:130%}
+  .link-quiet{color:var(--ivory); font-size:15px; letter-spacing:.14em; text-decoration:none;
+    border-bottom:1px solid rgba(244,236,219,.45); padding-bottom:4px; transition:color .3s ease, border-color .3s ease}
+  .link-quiet:hover{color:var(--gold-bright); border-bottom-color:var(--gold-bright)}
+
+  /* 入场与滚动浮现：幅度收小，不带模糊 */
+  .mask{display:block; overflow:hidden; padding-bottom:.09em; margin-bottom:-.09em}
+  .mask>span{display:block; transform:translateY(112%); animation:maskup 1.1s var(--spring) forwards; animation-delay:var(--d,0ms)}
+  @keyframes maskup{to{transform:none}}
+  .fadein{opacity:0; transform:translateY(16px); animation:fadein 1s var(--spring) forwards; animation-delay:var(--d,0ms)}
+  @keyframes fadein{to{opacity:1; transform:none}}
+  .js .rv{opacity:0; transform:translateY(24px);
+    transition:opacity .8s var(--ease), transform .9s var(--spring);
+    transition-delay:var(--rd,0ms); will-change:transform,opacity}
+  .js .rv.in{opacity:1; transform:none}
+
+  .act-meta{display:flex; align-items:center; gap:16px; font-size:12px; letter-spacing:.36em; color:var(--ivory-mut); margin-bottom:32px}
+  .act-meta .act{font-family:"Noto Serif SC",serif; font-weight:900; font-size:15px; letter-spacing:.36em; color:var(--gold-bright); white-space:nowrap}
+  .act-meta .rule{flex:1; height:1px; background:linear-gradient(90deg, rgba(236,201,135,.5), rgba(244,236,219,.1))}
+  .act-meta .en{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:16px; letter-spacing:.12em; color:var(--ivory-faint)}
+  .sec-title{font-size:clamp(34px,5.2vw,58px); font-weight:900; line-height:1.32; margin:0; letter-spacing:.01em; max-width:14em}
+  .sec-sub{margin:16px 0 0; font-size:15.5px; line-height:1.95; max-width:560px; color:var(--ivory-mut)}
+  .ghost{position:absolute; top:32px; right:calc(var(--pad) - 8px); z-index:1;
+    font-family:"Cormorant Garamond",serif; font-style:italic; font-weight:500;
+    font-size:clamp(120px,18vw,240px); line-height:1; color:transparent;
+    -webkit-text-stroke:1px rgba(201,162,79,.13); pointer-events:none; user-select:none}
+
+  /* HERO 海报 */
+  .poster{position:relative; min-height:100svh; display:flex; flex-direction:column; overflow:hidden; z-index:2}
+  .poster-img{position:absolute; inset:0; width:100%; height:112%; object-fit:cover; object-position:center 30%;
+    filter:saturate(.96) contrast(1.07) brightness(.86); will-change:transform;
+    animation:pushin 30s var(--ease) both}
+  @keyframes pushin{from{transform:scale(1.14)} to{transform:scale(1.03)}}
+  .poster-shade{position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(to bottom, rgba(4,3,2,.74) 0%, rgba(4,3,2,.18) 24%, transparent 42%),
+      linear-gradient(to top, rgba(6,5,4,.97) 0%, rgba(6,5,4,.82) 32%, rgba(6,5,4,.3) 58%, transparent 78%),
+      radial-gradient(130% 95% at 50% 42%, transparent 54%, rgba(0,0,0,.5) 100%)}
+  .poster-top{position:relative; z-index:3; display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+    padding:28px var(--pad) 0; font-size:12px; letter-spacing:.4em; color:var(--ivory-mut)}
+  .poster-top b{color:var(--ivory); font-weight:700}
+  .poster-top .en{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:15px; letter-spacing:.2em}
+  .poster-vert{position:absolute; z-index:3; top:120px; right:var(--pad); writing-mode:vertical-rl;
+    font-family:"Noto Serif SC",serif; font-size:13px; letter-spacing:.56em; color:rgba(244,236,219,.75); margin:0}
+  .poster-body{position:relative; z-index:3; margin-top:auto; padding:0 var(--pad); width:100%; max-width:1120px; margin-left:auto; margin-right:auto}
+  .poster-kicker{display:inline-flex; align-items:center; gap:10px; margin:0 0 20px; padding:8px 18px;
+    border-radius:999px; font-size:12.5px; letter-spacing:.36em; color:var(--gold-bright)}
+  .poster-kicker .pulse{width:7px; height:7px; border-radius:50%; background:var(--gold-bright); flex:0 0 auto;
+    box-shadow:0 0 0 0 rgba(236,201,135,.6); animation:pulse 2.4s ease-out infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 11px rgba(236,201,135,0)} 100%{box-shadow:0 0 0 0 rgba(236,201,135,0)}}
+  .poster h1{margin:0; font-size:min(11vw,128px); font-weight:900; line-height:1.16; letter-spacing:.005em; white-space:nowrap;
+    text-shadow:0 8px 44px rgba(0,0,0,.6)}
+  .poster h1 .calli{font-family:"Ma Shan Zheng","Noto Serif SC",serif; font-weight:400; font-size:1.07em; letter-spacing:.02em;
+    background:linear-gradient(115deg,#f6dd9f 10%, #e3c078 42%, #fff3d4 55%, #c9a24f 78%);
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shine 6s ease-in-out infinite}
+  @keyframes shine{0%,100%{background-position:110% 0} 50%{background-position:-10% 0}}
+  .poster-lead{margin:24px 0 0; max-width:560px; font-size:clamp(15.5px,2vw,17.5px);
+    line-height:2; color:rgba(244,236,219,.94)}
+  .poster-cta{display:flex; flex-wrap:wrap; align-items:center; gap:24px; margin-top:32px}
+  .billing{position:relative; z-index:3; margin-top:40px; padding:0 var(--pad)}
+  .billing-inner{max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; gap:4px 24px; align-items:baseline;
+    padding:16px 24px; border-radius:20px; font-size:11px; letter-spacing:.26em; color:var(--ivory-mut); line-height:2}
+  .billing b{color:var(--ivory); font-family:"Noto Serif SC",serif; font-size:13px; letter-spacing:.3em}
+  .billing .sep{color:var(--gold)}
+  .premiere{position:relative; z-index:3; margin-top:12px; padding:0 var(--pad) calc(24px + max(env(safe-area-inset-bottom,0px),0px))}
+  .premiere-inner{max-width:1120px; margin:0 auto; display:flex; flex-wrap:wrap; gap:6px 24px; align-items:baseline;
+    padding:16px 24px; border-radius:20px; font-size:13px; letter-spacing:.24em; color:var(--ivory-mut); line-height:1.9}
+  .premiere .when{font-family:"Noto Serif SC",serif; font-weight:900; font-size:17px; letter-spacing:.36em; color:var(--gold-bright)}
+  .premiere .note{margin-left:auto; letter-spacing:.14em; color:var(--ivory-faint)}
+  .scroll-cue{position:absolute; z-index:3; right:var(--pad); bottom:200px; display:flex; flex-direction:column; align-items:center; gap:12px;
+    font-size:11px; letter-spacing:.44em; color:var(--ivory-faint); writing-mode:vertical-rl}
+  .scroll-cue i{width:1px; height:52px; background:linear-gradient(rgba(236,201,135,.9), transparent);
+    display:block; animation:cue 2.2s var(--ease) infinite; transform-origin:top}
+  @keyframes cue{0%{transform:scaleY(0)} 45%{transform:scaleY(1)} 100%{transform:scaleY(1); opacity:0}}
+
+  main{position:relative; z-index:2}
+  .still{position:relative; overflow:hidden; margin:0 auto; max-width:1120px; border-radius:28px;
+    width:calc(100% - var(--pad)*2)}
+  .still img{width:100%; height:118%; object-fit:cover; filter:saturate(.94) contrast(1.05) brightness(.96); will-change:transform}
+  .still::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(120% 90% at 50% 45%, transparent 56%, rgba(0,0,0,.4) 100%),
+               linear-gradient(to top, rgba(0,0,0,.52), transparent 38%),
+               linear-gradient(to bottom, rgba(255,255,255,.08), transparent 22%)}
+  .still figcaption{position:absolute; left:24px; bottom:20px; z-index:2; padding:9px 18px; border-radius:999px;
+    font-size:12px; letter-spacing:.22em; color:rgba(255,248,235,.96); line-height:1.8}
+  .wide-still{aspect-ratio:2.39/1}
+
+  .story-lead{font-family:"Noto Serif SC",serif; font-weight:600;
+    font-size:clamp(25px,3.8vw,40px); line-height:1.72; margin:40px 0 0; max-width:20em}
+  .story-lead strong{color:var(--gold-bright); font-weight:900}
+  .story-cols{display:grid; gap:16px 64px; margin-top:32px; max-width:1000px}
+  .story-cols p{margin:0; color:var(--ivory-mut); font-size:15.5px; line-height:2.05}
+  .moments{display:grid; gap:var(--gap); margin-top:48px}
+  .moment{padding:var(--card-pad); display:grid; grid-template-columns:64px 1fr; gap:4px 24px; align-items:center;
+    transition:transform .55s var(--spring)}
+  .moment:hover{transform:translateY(-4px)}
+  .moment .glyph{font-family:"Ma Shan Zheng","Noto Serif SC",serif; font-size:48px; line-height:1; color:var(--gold-bright);
+    text-shadow:0 0 28px rgba(236,201,135,.4)}
+  .moment h3{margin:0; font-size:22px; font-weight:900; letter-spacing:.1em; line-height:1.5}
+  .moment p{margin:4px 0 0; color:var(--ivory-mut); font-size:14.5px; line-height:1.9}
+
+  .steps{list-style:none; margin:48px 0 0; padding:0; display:grid; gap:var(--gap)}
+  .steps li{padding:var(--card-pad); transition:transform .55s var(--spring)}
+  .steps li:hover{transform:translateY(-4px)}
+  .steps .no{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:28px; line-height:1.2; color:var(--gold); display:block; margin-bottom:12px}
+  .steps h3{margin:0 0 8px; font-size:20px; font-weight:900; letter-spacing:.08em; line-height:1.5}
+  .steps p{margin:0; color:var(--ivory-mut); font-size:14.5px; line-height:1.95}
+  .steps .key{background:linear-gradient(150deg, rgba(236,201,135,.20), rgba(236,201,135,.06) 55%, rgba(255,248,235,.08));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 20px 52px rgba(201,162,79,.18), 0 4px 16px rgba(0,0,0,.42)}
+  .steps .key h3,.steps .key .no{color:var(--gold-bright)}
+  .steps .key-tag{display:inline-block; margin-top:16px; padding:6px 16px; border-radius:999px;
+    background:rgba(236,201,135,.16); border:1px solid rgba(236,201,135,.5);
+    font-size:11.5px; letter-spacing:.36em; color:var(--gold-bright); line-height:1.8}
+
+  .promises{display:grid; gap:var(--gap); margin-top:48px}
+  .promise{padding:var(--card-pad); transition:transform .55s var(--spring)}
+  .promise:hover{transform:translateY(-4px)}
+  .promise .no{font-family:"Cormorant Garamond",serif; font-style:italic; font-size:26px; line-height:1.2; color:var(--gold); display:block; margin-bottom:14px}
+  .promise h3{margin:0 0 10px; font-size:22px; font-weight:900; line-height:1.55}
+  .promise p{margin:0; color:var(--ivory-mut); font-size:14.5px; line-height:2}
+
+  .case-note{margin:32px 0 0; max-width:720px; padding:24px 28px; border-radius:20px;
+    font-size:15.5px; line-height:2; color:var(--ivory-mut)}
+  .case-note strong{color:var(--gold-bright); font-weight:700}
+  .plans{display:grid; gap:var(--gap); margin-top:32px; align-items:stretch}
+  .plan{padding:40px 32px; display:flex; flex-direction:column;
+    transition:transform .6s var(--spring); transform-style:preserve-3d}
+  .plan:hover{transform:translateY(-6px)}
+  .plan h3{margin:0; font-size:clamp(25px,3vw,31px); font-weight:900; letter-spacing:.1em; line-height:1.4}
+  .plan .len{margin:8px 0 0; color:var(--ivory-mut); font-size:14px; line-height:1.9}
+  .plan .rec{display:inline-block; align-self:flex-start; margin-top:16px; padding:6px 16px; border-radius:999px;
+    background:linear-gradient(160deg,#f6dd9f,#c9a24f); color:#241a08; font-weight:700;
+    font-size:11.5px; letter-spacing:.32em; line-height:1.8; box-shadow:0 8px 22px rgba(201,162,79,.36)}
+  .plan ul{list-style:none; margin:24px 0 0; padding:24px 0 0; border-top:1px solid rgba(244,236,219,.15);
+    display:grid; gap:10px; color:var(--ivory-mut); font-size:14.5px; line-height:1.8}
+  .plan li{display:flex; align-items:center; gap:12px}
+  .plan li::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--gold); flex:0 0 auto;
+    box-shadow:0 0 9px rgba(236,201,135,.8)}
+  .price-block{margin-top:auto; padding-top:32px}
+  .price{font-family:"Cormorant Garamond","Noto Serif SC",serif; font-weight:500;
+    font-size:clamp(64px,7.5vw,88px); line-height:1; color:var(--ivory); font-variant-numeric:tabular-nums}
+  .price small{font-size:.32em; vertical-align:.95em; margin-right:.08em; color:var(--gold)}
+  .price-meta{margin-top:10px; font-size:13px; letter-spacing:.16em; color:var(--ivory-mut); line-height:1.9}
+  .price-meta s{opacity:.75}
+  .plan.hot{background:linear-gradient(155deg, rgba(236,201,135,.22), rgba(236,201,135,.07) 48%, rgba(255,248,235,.09));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.46), 0 28px 68px rgba(201,162,79,.22), 0 6px 20px rgba(0,0,0,.48)}
+  .plan.hot .price{color:var(--gold-bright); text-shadow:0 0 38px rgba(236,201,135,.32)}
+  .extras{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--gap); margin-top:var(--gap)}
+  .extra{padding:24px; text-align:center; transition:transform .55s var(--spring)}
+  .extra:hover{transform:translateY(-4px)}
+  .extra b{display:block; font-family:"Cormorant Garamond","Noto Serif SC",serif; font-weight:500; font-size:clamp(25px,3.4vw,34px); line-height:1.3; color:var(--ivory)}
+  .extra span{font-size:13px; letter-spacing:.2em; color:var(--ivory-mut); line-height:1.9}
+
+  .prepare{display:grid; gap:var(--gap); margin-top:48px}
+  .prep-row{display:flex; gap:32px; align-items:center; padding:28px 32px;
+    transition:transform .55s var(--spring)}
+  .prep-row:hover{transform:translateX(6px)}
+  .prep-no{font-family:"Ma Shan Zheng","Noto Serif SC",serif; font-size:48px; line-height:1; color:var(--gold-bright);
+    text-shadow:0 0 28px rgba(236,201,135,.36); flex:0 0 auto}
+  .prep-row p{margin:0; font-size:15.5px; line-height:2}
+  .prep-row b{font-family:"Noto Serif SC",serif; font-size:19px; letter-spacing:.06em}
+  .prep-row span{color:var(--ivory-mut)}
+  .faq{display:grid; gap:12px; margin-top:40px}
+  .faq-item{border-radius:20px; overflow:hidden}
+  .faq-q{width:100%; display:flex; align-items:center; gap:16px; text-align:left; background:none; border:0;
+    cursor:pointer; padding:24px 28px; min-height:72px; font-family:"Noto Serif SC",serif;
+    color:var(--ivory); font-weight:900; font-size:clamp(16.5px,2.4vw,19px); letter-spacing:.03em; line-height:1.6;
+    transition:color .3s ease}
+  .faq-q:hover{color:var(--gold-bright)}
+  .faq-q .q-text{flex:1}
+  .faq-q .q-icon{flex:0 0 auto; width:36px; height:36px; border-radius:50%; display:grid; place-items:center;
+    color:var(--gold-bright); background:rgba(255,248,235,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
+    transition:transform .55s var(--spring), background .3s ease}
+  .faq-item.open .q-icon{transform:rotate(135deg); background:rgba(236,201,135,.22)}
+  .faq-a{display:grid; grid-template-rows:0fr; transition:grid-template-rows .55s var(--spring)}
+  .faq-item.open .faq-a{grid-template-rows:1fr}
+  .faq-a>div{overflow:hidden}
+  .faq-a p{margin:0; padding:0 28px 28px; color:var(--ivory-mut); font-size:15px; line-height:2.05; max-width:800px}
+  .js .faq-a{visibility:hidden; transition:grid-template-rows .55s var(--spring), visibility 0s .55s}
+  .js .faq-item.open .faq-a{visibility:visible; transition:grid-template-rows .55s var(--spring)}
+  html:not(.js) .faq-a{grid-template-rows:1fr}
+
+  .final-body{padding:80px 0 104px; position:relative}
+  .seal{display:inline-grid; grid-template-columns:1fr 1fr; place-items:center; width:54px; height:54px;
+    background:linear-gradient(150deg,#c2402f,#93251a); color:#f7e8d2; border-radius:10px;
+    transform:rotate(-4deg); box-shadow:0 12px 30px rgba(176,52,39,.36), inset 0 1px 0 rgba(255,255,255,.32);
+    font-family:"Noto Serif SC",serif; font-weight:900; font-size:16px; line-height:1.15; padding:4px;
+    animation:sealfloat 5s ease-in-out infinite}
+  @keyframes sealfloat{0%,100%{transform:rotate(-4deg) translateY(0)} 50%{transform:rotate(-1deg) translateY(-6px)}}
+  .final h2{margin:32px 0 0; font-size:clamp(38px,7vw,76px); font-weight:900; line-height:1.34; max-width:12em}
+  .final p{margin:24px 0 0; max-width:540px; color:var(--ivory-mut); font-size:15.5px; line-height:2.05}
+  .final .btn{margin-top:36px}
+  .final .small{margin:16px 0 0; font-size:12.5px; letter-spacing:.18em; color:var(--ivory-faint)}
+  footer{position:relative; z-index:2; color:var(--ivory-faint);
+    border-top:1px solid rgba(244,236,219,.11); padding:32px 0 40px; font-size:12.5px; letter-spacing:.14em; line-height:2.1}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:4px 40px; justify-content:space-between}
+
+  .sticky{position:fixed; left:50%; bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:60; width:min(1000px, calc(100vw - 32px)); border-radius:999px;
+    padding:10px 10px 10px 28px; color:var(--ivory);
+    transition:transform .8s var(--spring), opacity .5s ease}
+  .js .sticky{transform:translate(-50%,190%)}
+  .js .sticky.show{transform:translate(-50%,0)}
+  html:not(.js) .sticky{transform:translate(-50%,0)}
+  .sticky-inner{display:flex; align-items:center; gap:20px}
+  .sticky-text{flex:1; min-width:0; line-height:1.5}
+  .sticky-text b{font-family:"Noto Serif SC",serif; font-size:16px; letter-spacing:.08em}
+  .sticky-text b em{font-style:normal; color:var(--gold-bright)}
+  .sticky-text span{display:block; font-size:12px; letter-spacing:.12em; color:var(--ivory-mut)}
+  .sticky .btn{min-height:50px; padding:11px 30px; white-space:nowrap}
+  .toast{position:fixed; left:50%; bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,14px) scale(.96); padding:13px 28px; border-radius:999px;
+    font-size:14px; letter-spacing:.1em; color:#fff8ea; line-height:1.7;
+    opacity:0; pointer-events:none; transition:opacity .35s ease, transform .55s var(--spring); z-index:65;
+    max-width:88vw; text-align:center}
+  .toast.show{opacity:1; transform:translate(-50%,0) scale(1)}
+
+  @media (min-width:820px){
+    .story-cols{grid-template-columns:1fr 1fr}
+    .moments{grid-template-columns:1fr 1fr}
+    .steps{grid-template-columns:repeat(3,1fr)}
+    .promises{grid-template-columns:repeat(3,1fr)}
+    .plans{grid-template-columns:repeat(3,1fr)}
+    .plan.hot{transform:translateY(-12px)}
+    .plan.hot:hover{transform:translateY(-18px)}
+  }
+
+  /* ===== 手机：每屏一个焦点，统一 20px 边距 / 24px 卡片内边距 ===== */
+  @media (max-width:819px){
+    :root{ --pad:20px; --gap:12px; --card-pad:24px; --radius:20px; }
+    body{font-size:15.5px; padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    section{padding:72px 0; scroll-margin-top:24px}
+
+    /* 顶部只留海报本身：导航、竖排字、滚动提示、演职员条全部收起 */
+    .nav,.poster-vert,.scroll-cue,.poster-top .en,.billing,.ghost{display:none}
+    .poster-top{padding-top:24px; letter-spacing:.32em}
+    .poster-kicker{background:none; -webkit-backdrop-filter:none; backdrop-filter:none;
+      box-shadow:none; padding:0; margin-bottom:16px; letter-spacing:.3em}
+    .poster-kicker::before,.poster-kicker::after{display:none}
+    .poster h1{font-size:clamp(40px,11.4vw,52px); line-height:1.22}
+    .poster-lead{margin-top:20px; font-size:15.5px; line-height:2}
+    .poster-cta{flex-direction:column; align-items:stretch; gap:16px; margin-top:28px}
+    .poster-cta .btn{width:100%; min-height:58px; font-size:16px}
+    .poster-cta .link-quiet{align-self:center; padding:6px 4px}
+    .premiere{margin-top:32px; padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),0px))}
+    .premiere-inner{padding:18px 20px; gap:4px 18px; letter-spacing:.18em; font-size:12.5px}
+    .premiere .when{font-size:16px; letter-spacing:.3em; flex-basis:100%}
+    .premiere .note{margin-left:0; flex-basis:100%; letter-spacing:0; font-size:12px; line-height:1.9}
+
+    .act-meta{margin-bottom:24px; letter-spacing:.28em; gap:14px}
+    .act-meta .act{letter-spacing:.28em}
+    .act-meta .en{display:none}
+    .sec-title{font-size:31px; line-height:1.42}
+    .sec-sub{margin-top:14px; font-size:15px}
+
+    .still{border-radius:20px}
+    .wide-still{aspect-ratio:4/3}
+    .still figcaption{left:14px; right:14px; bottom:14px; padding:10px 16px;
+      border-radius:14px; letter-spacing:.06em; font-size:12px}
+
+    .story-lead{margin-top:32px; font-size:23px; line-height:1.78}
+    .story-cols{margin-top:24px; gap:14px}
+    .story-cols p{font-size:15px}
+    .moments{grid-template-columns:1fr 1fr; margin-top:36px}
+    .moment{grid-template-columns:1fr; gap:10px; padding:22px 20px; align-content:start}
+    .moment .glyph{font-size:36px}
+    .moment h3{font-size:18px}
+    .moment p{font-size:13.5px; line-height:1.85}
+
+    .steps,.promises,.prepare{margin-top:36px}
+    .steps li{padding:22px 24px}
+    .steps .no{font-size:24px; margin-bottom:8px}
+    .steps h3{font-size:18px}
+    .promise{padding:24px}
+    .promise h3{font-size:19px}
+
+    .case-note{margin-top:24px; padding:22px 24px; font-size:15px}
+    .plans{margin-top:24px; gap:14px}
+    .plan{padding:28px 24px}
+    .plan h3{font-size:24px}
+    .plan ul{margin-top:20px; padding-top:20px}
+    .price-block{padding-top:24px}
+    .price{font-size:60px}
+    .extras{grid-template-columns:1fr; gap:12px; margin-top:14px}
+    .extra{display:flex; align-items:center; justify-content:space-between; padding:18px 24px; text-align:left}
+    .extra b{order:2; font-size:24px}
+    .extra span{order:1; letter-spacing:.14em; font-size:14px}
+
+    .prep-row{gap:18px; padding:22px 24px}
+    .prep-no{font-size:36px}
+    .prep-row p{font-size:15px}
+    .prep-row b{font-size:17px}
+
+    .faq{margin-top:32px}
+    .faq-q{padding:20px 22px; min-height:64px; font-size:16px}
+    .faq-a p{padding:0 22px 24px; font-size:14.5px}
+
+    .final-body{padding:64px 0 80px}
+    .seal{width:48px; height:48px; font-size:14px}
+    .final h2{margin-top:28px; font-size:35px; line-height:1.45}
+    .final p{margin-top:20px; font-size:15px}
+    .final .btn{margin-top:32px; width:100%; min-height:58px; font-size:16px}
+    .final .small{text-align:center; letter-spacing:.1em}
+
+    footer{padding:28px 0 36px; letter-spacing:.08em}
+    footer .wrap{flex-direction:column; gap:6px}
+
+    .sticky{width:calc(100vw - 32px); padding:10px 10px 10px 22px}
+    .sticky-inner{gap:14px}
+    .sticky-text b{font-size:15px}
+    .sticky-text span{display:none}
+    .sticky .btn{min-height:52px; padding:12px 24px; font-size:14.5px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important;
+      transition-duration:.001s !important; transition-delay:0s !important}
+    .mask>span{transform:none}
+    .fadein{opacity:1; transform:none}
+    .js .rv{opacity:1; transform:none}
+    .js .sticky{transform:translate(-50%,0); opacity:1}
+    .nav{transform:translate(-50%,0)}
+    .cursor-glow{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+<nav class="nav glass" id="nav" aria-label="页面导航">
+  <span class="brand">AI <em>人生影像</em></span>
+  <span class="links">
+    <a href="#story">故事</a>
+    <a href="#steps">工序</a>
+    <a href="#price">票价</a>
+    <a href="#faq">疑问</a>
+  </span>
+  <button class="btn btn-gold" type="button" data-copy style="min-height:44px;padding:9px 24px;font-size:14px">私信「回忆」</button>
+</nav>
+
+<header class="poster" id="hero">
+  <img class="poster-img" id="heroImg" src="assets/hero.webp" alt="一家人围坐在寿宴桌前，女儿扶着银发父亲的肩，一起看着幕布上他年轻时的画面" />
+  <div class="poster-shade" aria-hidden="true"></div>
+  <div class="poster-top fadein">
+    <span><b>AI 人生影像</b> 呈现</span>
+    <span class="en">A Life, On Screen</span>
+  </div>
+  <p class="poster-vert fadein" style="--d:550ms" aria-hidden="true">退休宴 · 寿宴 · 金婚 · 家庭聚会</p>
+  <div class="scroll-cue fadein" style="--d:1500ms" aria-hidden="true">向下滚动<i></i></div>
+  <div class="poster-body">
+    <p class="poster-kicker glass fadein" style="--d:200ms"><span class="pulse" aria-hidden="true"></span>给爸妈的人生纪念短片</p>
+    <h1>
+      <span class="mask"><span style="--d:320ms">把爸妈的一生，</span></span>
+      <span class="mask"><span style="--d:500ms">做成<span class="calli">一部电影</span></span></span>
+    </h1>
+    <p class="poster-lead fadein" style="--d:880ms">给退休的爸爸、过寿的妈妈，做一部属于他一生的电影。家庭聚会、寿宴、退休宴上放出来，全家人一起看。</p>
+    <div class="poster-cta fadein" style="--d:1020ms">
+      <button class="btn btn-gold" type="button" data-copy>私信「回忆」，先聊聊
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+      </button>
+      <a class="link-quiet" href="#price">看票价</a>
+    </div>
+  </div>
+  <div class="billing fadein" style="--d:1180ms">
+    <div class="billing-inner glass">
+      <span>主演 <b>爸爸</b> <b>妈妈</b></span><span class="sep" aria-hidden="true">·</span>
+      <span>导演 <b>子女</b></span><span class="sep" aria-hidden="true">·</span>
+      <span>故事 <b>他这一生</b></span><span class="sep" aria-hidden="true">·</span>
+      <span>出品 <b>AI 人生影像</b></span><span class="sep" aria-hidden="true">·</span>
+      <span>情景再现</span>
+    </div>
+  </div>
+  <div class="premiere fadein" style="--d:1300ms">
+    <div class="premiere-inner glass">
+      <span class="when">全家首映</span>
+      <span>退休宴</span><span>寿宴</span><span>金婚</span><span>家庭聚会</span>
+      <span class="note">案例价前 20 单 · 先出关键帧，确认像不像，再做成片</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section id="story" aria-label="为什么做这部电影">
+    <span class="ghost" aria-hidden="true">1</span>
+    <div class="wrap">
+      <div class="act-meta rv"><span class="act">第一幕</span><span>故事</span><span class="rule"></span><span class="en">Act One</span></div>
+      <h2 class="sec-title rv">他这一生，值得被好好看一次</h2>
+      <p class="story-lead rv">爸爸在厂里勤勤恳恳干了几十年，退休那天，工牌摘下来，话却没说几句。<strong>那些年，他从没讲过。</strong></p>
+      <div class="story-cols">
+        <p class="rv">老照片在抽屉里躺着，年轻时的他、结婚时的他、抱着你时的他，一张一张，慢慢就没人翻了。我们做的事，是把这些照片和他的故事，拍成一部几分钟的短片：年轻时怎么进的厂，怎么认识的妈妈，怎么把这个家一砖一瓦撑起来——像一部只属于他的电影。</p>
+        <p class="rv" style="--rd:120ms">等到全家人聚在一起，灯一暗，幕布上出现他年轻的样子。你会发现，坐在你旁边的爸爸，眼睛是湿的。</p>
+      </div>
+      <div class="moments">
+        <div class="moment glass rv"><span class="glyph" aria-hidden="true">退</span><div><h3>退休宴</h3><p>几十年的工龄，值得一个正式的告别和致敬。</p></div></div>
+        <div class="moment glass rv" style="--rd:90ms"><span class="glyph" aria-hidden="true">寿</span><div><h3>寿宴</h3><p>六十、七十、八十大寿，当着全家人的面放。</p></div></div>
+        <div class="moment glass rv"><span class="glyph" aria-hidden="true">聚</span><div><h3>家庭聚会</h3><p>过年团圆、儿孙满堂，一起看他年轻的时候。</p></div></div>
+        <div class="moment glass rv" style="--rd:90ms"><span class="glyph" aria-hidden="true">婚</span><div><h3>金婚纪念</h3><p>两个人走过半辈子，把相识那年再演一遍。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <figure class="still wide-still rv">
+    <img class="plx" src="assets/workshop.webp" alt="插画：年轻的工人在八十年代的车间里俯身检修机床，阳光从大窗户照进来" loading="lazy" />
+    <figcaption class="glass">情景再现 · 他年轻时上班的样子，就从这样的画面讲起</figcaption>
+  </figure>
+
+  <section id="steps" aria-label="制作流程">
+    <span class="ghost" aria-hidden="true">2</span>
+    <div class="wrap">
+      <div class="act-meta rv"><span class="act">第二幕</span><span>工序</span><span class="rule"></span><span class="en">Act Two</span></div>
+      <h2 class="sec-title rv">怎么做：九道工序，步步确认</h2>
+      <p class="sec-sub rv">不赶工，不糊弄。每个关键节点都先给你看，你点头了再往下走。</p>
+      <ol class="steps">
+        <li class="glass rv"><span class="no">01</span><h3>初筛</h3><p>先聊聊：给谁做、什么场合放、时间来不来得及。做不了的会直说。</p></li>
+        <li class="glass rv" style="--rd:80ms"><span class="no">02</span><h3>素材清点</h3><p>你发来老照片，我们一起挑出能讲故事的那些，缺的年代会告诉你补什么。</p></li>
+        <li class="glass rv" style="--rd:160ms"><span class="no">03</span><h3>深度访谈</h3><p>约一次长聊，把他这一生的关键节点问清楚：进厂、成家、难处、骄傲的事。</p></li>
+        <li class="glass rv"><span class="no">04</span><h3>大纲确认</h3><p>故事怎么讲、讲哪几段，先写成大纲给你确认，方向对了再动手。</p></li>
+        <li class="glass rv" style="--rd:80ms"><span class="no">05</span><h3>角色卡</h3><p>按照片还原他各个年龄的样子，先定妆，保证从头到尾是同一个人。</p></li>
+        <li class="glass rv" style="--rd:160ms"><span class="no">06</span><h3>旁白</h3><p>为这部片子写旁白词，念出来先给你听，语气不对就改。</p></li>
+        <li class="glass key rv"><span class="no">07</span><h3>关键帧确认</h3><p>先出每个镜头的关键画面，你确认「像不像、是不是这个感觉」，再生成视频。</p><span class="key-tag">关键确认</span></li>
+        <li class="glass rv" style="--rd:80ms"><span class="no">08</span><h3>成片预览</h3><p>完整成片先发你预览，细节不满意的地方逐条改。</p></li>
+        <li class="glass rv" style="--rd:160ms"><span class="no">09</span><h3>交付</h3><p>高清成片交付，宴会上直接能放；需要实体交付也可以加。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-label="我们的承诺">
+    <span class="ghost" aria-hidden="true">3</span>
+    <div class="wrap">
+      <div class="act-meta rv"><span class="act">第三幕</span><span>承诺</span><span class="rule"></span><span class="en">Act Three</span></div>
+      <h2 class="sec-title rv">三件事，先说清楚</h2>
+      <p class="sec-sub rv">把爸妈的照片交出来之前，你有权知道这些。</p>
+      <div class="promises">
+        <div class="promise glass rv">
+          <span class="no">01</span>
+          <h3>先确认像不像，再做视频</h3>
+          <p>关键帧先给你看，人物不像、感觉不对就改——含 2 次修改，确认对了才生成视频，不会直接甩给你一条成片。</p>
+        </div>
+        <div class="promise glass rv" style="--rd:100ms">
+          <span class="no">02</span>
+          <h3>照片只用于这一单</h3>
+          <p>你发的照片只用来做这部片子，成片默认不公开、不拿去宣传，除非你主动同意。</p>
+        </div>
+        <div class="promise glass rv" style="--rd:200ms">
+          <span class="no">03</span>
+          <h3>真诚，不搞噱头</h3>
+          <p>成片会标注「AI 生成 · 情景再现」。我们不叫它「AI 复活」，也不做已故亲人的声音克隆。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="price" aria-label="价格">
+    <span class="ghost" aria-hidden="true">4</span>
+    <div class="wrap">
+      <div class="act-meta rv"><span class="act">第四幕</span><span>票价</span><span class="rule"></span><span class="en">Tickets</span></div>
+      <h2 class="sec-title rv">票价</h2>
+      <p class="sec-sub rv">三档，按片长和素材量分。工期从素材和访谈齐了之后算起。</p>
+      <p class="case-note glass rv">现在是<strong>案例价</strong>：前 20 单按案例价做，换你看完之后的真实反馈，和愿意把我们介绍给朋友。满 20 单恢复正式价。</p>
+      <div class="plans">
+        <article class="plan glass rv">
+          <h3>精简版</h3>
+          <p class="len">3 分钟 · 讲清一段人生主线</p>
+          <ul>
+            <li>15–20 张照片</li>
+            <li>60 分钟深度访谈</li>
+            <li>关键帧确认后再做成片</li>
+            <li>工期 7 天</li>
+          </ul>
+          <div class="price-block">
+            <div class="price"><small>¥</small><span data-count="699">699</span></div>
+            <div class="price-meta">案例价 · 正式价 <s>¥1280</s></div>
+          </div>
+        </article>
+        <article class="plan glass hot rv" style="--rd:110ms">
+          <h3>标准版</h3>
+          <p class="len">5 分钟 · 一生几个重要阶段都讲到</p>
+          <span class="rec">推荐这一档</span>
+          <ul>
+            <li>25–35 张照片</li>
+            <li>90 分钟深度访谈</li>
+            <li>关键帧确认后再做成片</li>
+            <li>工期 10 天</li>
+          </ul>
+          <div class="price-block">
+            <div class="price"><small>¥</small><span data-count="1299">1299</span></div>
+            <div class="price-meta">案例价 · 正式价 <s>¥2280</s></div>
+          </div>
+        </article>
+        <article class="plan glass rv" style="--rd:220ms">
+          <h3>纪念版</h3>
+          <p class="len">8 分钟 · 为大寿、金婚这样的日子</p>
+          <ul>
+            <li>40–60 张照片</li>
+            <li>2 次深度访谈</li>
+            <li>关键帧确认后再做成片</li>
+            <li>工期 15 天</li>
+          </ul>
+          <div class="price-block">
+            <div class="price"><small>¥</small><span data-count="2299">2299</span></div>
+            <div class="price-meta">案例价 · 正式价 <s>¥3980</s></div>
+          </div>
+        </article>
+      </div>
+      <div class="extras">
+        <div class="extra glass rv"><b>+30%</b><span>加急</span></div>
+        <div class="extra glass rv" style="--rd:90ms"><b>+¥400</b><span>实体交付</span></div>
+        <div class="extra glass rv" style="--rd:180ms"><b>¥200/次</b><span>超出 2 次的修改</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-label="你需要准备什么和常见问题">
+    <span class="ghost" aria-hidden="true">5</span>
+    <div class="wrap">
+      <div class="act-meta rv"><span class="act">第五幕</span><span>准备</span><span class="rule"></span><span class="en">Before The Show</span></div>
+      <h2 class="sec-title rv">你需要准备的，就三样</h2>
+      <p class="sec-sub rv">不用会剪辑，不用写文案。故事你来讲，片子我们来做。</p>
+      <div class="prepare">
+        <div class="prep-row glass rv"><span class="prep-no">一</span><p><b>老照片</b> <span>——手机翻拍就行，越早的越好；没有的年代，我们用情景再现补。</span></p></div>
+        <div class="prep-row glass rv" style="--rd:90ms"><span class="prep-no">二</span><p><b>一次长聊</b> <span>——把你记得的他的故事讲给我们听，记不清的细节可以先问问家里人。</span></p></div>
+        <div class="prep-row glass rv" style="--rd:180ms"><span class="prep-no">三</span><p><b>一个日子</b> <span>——退休宴、寿宴、过年聚会，告诉我们哪天放，我们倒排工期。</span></p></div>
+      </div>
+
+      <div class="act-meta rv" style="margin-top:clamp(64px,9vw,96px)"><span class="act">幕间</span><span>疑问</span><span class="rule"></span><span class="en">Intermission</span></div>
+      <h2 class="sec-title rv">常被问到的</h2>
+      <div class="faq">
+        <div class="faq-item glass rv">
+          <button class="faq-q" type="button" aria-expanded="false"><span class="q-text">做出来不像我爸，怎么办？</span><span class="q-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+          <div class="faq-a"><div><p>这正是先出关键帧的原因：每个镜头的画面先给你看，人物像不像、年龄对不对，你确认了才生成视频。包含 2 次修改，超出后 200 元/次，不会等成片出来才发现不对。</p></div></div>
+        </div>
+        <div class="faq-item glass rv" style="--rd:70ms">
+          <button class="faq-q" type="button" aria-expanded="false"><span class="q-text">老照片很少，只有几张，能做吗？</span><span class="q-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+          <div class="faq-a"><div><p>能。照片定长相和年代感，中间没有照片的岁月，用情景再现把故事补上。初筛时我们会先看你的素材，适合做哪一档、能讲到什么程度，都会先跟你说清楚再定。</p></div></div>
+        </div>
+        <div class="faq-item glass rv" style="--rd:140ms">
+          <button class="faq-q" type="button" aria-expanded="false"><span class="q-text">照片和成片会被发到网上吗？</span><span class="q-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+          <div class="faq-a"><div><p>不会。照片只用于你这一单，成片默认不公开。案例价希望换你的反馈和转介绍，但要不要公开、公开多少，完全由你决定。</p></div></div>
+        </div>
+        <div class="faq-item glass rv" style="--rd:210ms">
+          <button class="faq-q" type="button" aria-expanded="false"><span class="q-text">赶在寿宴前，来得及吗？</span><span class="q-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+          <div class="faq-a"><div><p>按档位工期倒推：精简版 7 天、标准版 10 天、纪念版 15 天，从素材和访谈齐了算起。时间紧可以加急（+30%）。私信时先告诉我们日子，来不来得及会直说，不耽误你。</p></div></div>
+        </div>
+        <div class="faq-item glass rv" style="--rd:280ms">
+          <button class="faq-q" type="button" aria-expanded="false"><span class="q-text">这是「AI 复活」吗？</span><span class="q-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></span></button>
+          <div class="faq-a"><div><p>不是。我们做的是给在世的爸妈的人生纪念短片，成片标注「AI 生成 · 情景再现」。不做已故亲人的声音克隆，也不虚构他说过的话。</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="final">
+    <figure class="still wide-still rv">
+      <img class="plx" src="assets/hero.webp" alt="" loading="lazy" style="object-position:center 28%" />
+      <figcaption class="glass">情景再现 · 幕布上，是他年轻的时候</figcaption>
+    </figure>
+    <div class="wrap final-body">
+      <div class="act-meta rv"><span class="act">终幕</span><span>散场之前</span><span class="rule"></span><span class="en">Finale</span></div>
+      <span class="seal rv" aria-hidden="true"><span>人</span><span>生</span><span>影</span><span>像</span></span>
+      <h2 class="rv">趁他还坐在你旁边，把这一生放给他看</h2>
+      <p class="rv">私信发「回忆」两个字，先聊聊他的故事。聊完觉得合适，再谈做不做、做哪一档。</p>
+      <button class="btn btn-gold rv" type="button" data-copy>私信「回忆」，先聊聊
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+      </button>
+      <p class="small rv">点按钮即可复制「回忆」，去私信里粘贴发送</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <span>AI 人生影像 · 给爸妈的人生纪念短片</span>
+      <span>成片标注「AI 生成 · 情景再现」 · 照片只用于本单，成片默认不公开</span>
+    </div>
+  </footer>
+
+</main>
+
+<div class="sticky glass" id="stickyBar">
+  <div class="sticky-inner">
+    <div class="sticky-text">
+      <b>案例价 <em>¥699</em> 起</b>
+      <span>前 20 单 · 先确认关键帧再做成片</span>
+    </div>
+    <button class="btn btn-gold" type="button" data-copy>私信「回忆」</button>
+  </div>
+</div>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(pointer: fine)').matches;
+  var hero = document.getElementById('hero');
+
+  /* 滚动浮现：spring + 交错；6 秒兜底全部显形，绝不留隐形文字 */
+  var rvs = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+  if ('IntersectionObserver' in window && !reduced) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    rvs.forEach(function(el){ io.observe(el); });
+    setTimeout(function(){ rvs.forEach(function(el){ el.classList.add('in'); }); }, 6000);
+  } else {
+    rvs.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* 价格数字滚动 */
+  function countUp(el){
+    var target = parseInt(el.getAttribute('data-count'), 10);
+    if (!target || reduced) { el.textContent = target; return; }
+    var start = null, dur = 1400;
+    function step(t){
+      if (!start) start = t;
+      var p = Math.min((t - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = Array.prototype.slice.call(document.querySelectorAll('[data-count]'));
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { countUp(e.target); cio.unobserve(e.target); }
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(function(el){ cio.observe(el); });
+  }
+
+  /* 玻璃镜面高光跟随指针 */
+  if (finePointer && !reduced) {
+    document.addEventListener('pointermove', function(ev){
+      var card = ev.target.closest ? ev.target.closest('.glass') : null;
+      if (card) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100) + '%');
+        card.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100) + '%');
+      }
+    }, { passive: true });
+  }
+
+  /* 光标光晕（带惯性跟随） */
+  var glow = document.getElementById('cursorGlow');
+  if (glow && finePointer && !reduced) {
+    var gx = innerWidth / 2, gy = innerHeight / 3, tx = gx, ty = gy, glowOn = false;
+    document.addEventListener('pointermove', function(ev){
+      tx = ev.clientX; ty = ev.clientY;
+      if (!glowOn) { glowOn = true; glow.classList.add('on'); }
+    }, { passive: true });
+    (function loop(){
+      gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+      glow.style.transform = 'translate(' + (gx - 240) + 'px,' + (gy - 240) + 'px)';
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* 价格卡 3D 倾斜 */
+  if (finePointer && !reduced) {
+    document.querySelectorAll('.plan').forEach(function(card){
+      card.addEventListener('pointermove', function(ev){
+        var r = card.getBoundingClientRect();
+        var px = (ev.clientX - r.left) / r.width - 0.5;
+        var py = (ev.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(900px) rotateY(' + (px * 7) + 'deg) rotateX(' + (-py * 7) + 'deg) translateY(-8px)';
+      });
+      card.addEventListener('pointerleave', function(){ card.style.transform = ''; });
+    });
+  }
+
+  /* 滚动：进度条 + 导航/底栏显隐 + 图片视差 + 首屏图位移 */
+  var bar = document.getElementById('stickyBar');
+  var nav = document.getElementById('nav');
+  var heroImg = document.getElementById('heroImg');
+  var plx = Array.prototype.slice.call(document.querySelectorAll('.plx'));
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var y = window.scrollY;
+    if (bar && hero) bar.classList.toggle('show', y > hero.offsetHeight * 0.72);
+    if (nav) nav.classList.toggle('show', y > 90);
+    if (!reduced) {
+      if (heroImg && hero && y < hero.offsetHeight) {
+        heroImg.style.translate = '0 ' + (y * 0.22) + 'px';
+      }
+      plx.forEach(function(img){
+        var r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        var p = (innerHeight - r.top) / (innerHeight + r.height);
+        img.style.transform = 'translateY(' + ((p - 0.5) * r.height * 0.16).toFixed(1) + 'px)';
+      });
+    }
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+
+  /* FAQ 手风琴 */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    btn.addEventListener('click', function(){
+      var open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(o){
+        o.classList.remove('open');
+        o.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!open) {
+        item.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* 复制「回忆」 */
+  var toast = document.getElementById('toast');
+  var timer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+  function copyWord(){
+    var word = '回忆';
+    function done(){ showToast('已复制「回忆」，去私信里粘贴发送吧'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = word;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ showToast('私信发「回忆」两个字，先聊聊'); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(word).then(done, fallback);
+    } else { fallback(); }
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click', copyWord);
+  });
+})();
+</script>
+</body>
+</html>
